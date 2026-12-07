@@ -32,6 +32,7 @@ if (!function_exists('h')) {
 
 function current_role(): string { return $_SESSION['role'] ?? 'guest'; }
 function is_logged_in(): bool   { return isset($_SESSION['account_id']); }
+function is_guest(): bool { return !is_logged_in(); }
 
 function require_login(): void {
     if (!is_logged_in()) { header('Location: login.php'); exit; }
