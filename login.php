@@ -4,8 +4,6 @@ require_once __DIR__ . '/auth_check.php';
 start_secure_session();
 if (is_logged_in()) { header('Location: index.php'); exit; }
 
-const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 5;
 $error = '';
 $email = '';
 $info  = isset($_GET['registered']) ? 'Registration successful. Please log in.' : '';
@@ -18,56 +16,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
-        $stmt = $conn->prepare(
-            "SELECT account_id, name, password, role, failed_attempts,
-                    (lockout_until IS NOT NULL AND lockout_until > NOW()) AS locked
-             FROM account WHERE email = ?");
-        $stmt->bind_param('s', $email);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
+        $auth   = new AuthController($conn);
+        $result = $auth->login($email, $pass);
 
-        if ($row && $row['locked']) {
-            $error = 'Too many failed attempts. Please try again in ' . LOCK_MINUTES . ' minutes.';
-        } else {
-            // // Always check the password, even if the email doesn't exist.
-            $hash = $row['password'] ?? '$2y$10$usesomesillystringforsaltuyAbXxTnZAbUQZV0m6Vqj5hS0X0Wa';
-            $valid = password_verify($pass, $hash) && $row;
-
-            if ($valid) {
-                $stmt = $conn->prepare("UPDATE account SET failed_attempts = 0, lockout_until = NULL WHERE account_id = ?");
-                $stmt->bind_param('i', $row['account_id']);
-                $stmt->execute();
-                $stmt->close();
-
-                session_regenerate_id(true);   
-                $_SESSION['account_id'] = (int)$row['account_id'];
-                $_SESSION['name']       = $row['name'];
-                $_SESSION['role']       = $row['role'];
-                $_SESSION['last_activity'] = time();
-
-                if ($row['role'] === 'admin') {
-                    header('Location: index.php');   // change to admin_dashboard.php when Member 6 is ready
-                } else {
-                    header('Location: index.php');   // change to member_dashboard.php when Member 4 is ready
-                }
-                exit;
+        if ($result['success']) {
+            // Go back to the page the visitor wanted (only local paths are allowed)
+            $target = $_SESSION['redirect_after_auth'] ?? '';
+            unset($_SESSION['redirect_after_auth']);
+            if ($target !== '' && preg_match('#^/(?!/)[^\r\n\\\\]*$#', $target)) {
+                header('Location: ' . $target);
+            } elseif ($result['role'] === 'admin') {
+                header('Location: index.php');   // change to admin_dashboard.php when Member 6 is ready
+            } else {
+                header('Location: index.php');   // change to member_dashboard.php when Member 4 is ready
             }
-
-            if ($row) {
-                $n = (int)$row['failed_attempts'] + 1;
-                if ($n >= MAX_ATTEMPTS) {
-                    $stmt = $conn->prepare("UPDATE account SET failed_attempts = 0, lockout_until = DATE_ADD(NOW(), INTERVAL " . LOCK_MINUTES . " MINUTE) WHERE account_id = ?");
-                    $stmt->bind_param('i', $row['account_id']);
-                } else {
-                    $stmt = $conn->prepare("UPDATE account SET failed_attempts = ? WHERE account_id = ?");
-                    $stmt->bind_param('ii', $n, $row['account_id']);
-                }
-                $stmt->execute();
-                $stmt->close();
-            }
-            $error = 'Incorrect email or password.';   // same message for both cases
+            exit;
         }
+        $error = $result['error'];
     }
 }
 ?>

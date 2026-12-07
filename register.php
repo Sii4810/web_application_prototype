@@ -15,38 +15,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pass2 = $_POST['confirm_password'] ?? '';
 
     if (!csrf_verify($_POST['csrf'] ?? '')) $errors[] = 'Session expired. Please try again.';
-
-    // Full name: letters and single spaces only
-    if (!preg_match('/^[A-Za-z]+(?: [A-Za-z]+)*$/', $name) || strlen($name) > 100)
-        $errors[] = 'Full name must contain letters and spaces only.';
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150)
-        $errors[] = 'Enter a valid email address.';
-
-    // Password: 6-8 chars, 1 uppercase, 1 digit, 1 special char, no spaces
-    if (!preg_match('/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{6,8}$/', $pass))
-        $errors[] = 'Password must be 6-8 characters with 1 uppercase letter, 1 digit, 1 special character and no spaces.';
-
     if ($pass !== $pass2) $errors[] = 'Passwords do not match.';
 
     if (!$errors) {
-        $hash = password_hash($pass, PASSWORD_DEFAULT);
-        try {
-            $stmt = $conn->prepare("INSERT INTO account (name, email, password, role) VALUES (?, ?, ?, 'member')");
-            $stmt->bind_param('sss', $name, $email, $hash);
-            $stmt->execute();
-            $stmt->close();
-
+        $auth   = new AuthController($conn);
+        $result = $auth->register($name, $email, $pass);
+        if ($result['success']) {
             // Member 4: welcome email hook
             if (function_exists('send_registration_email')) {
                 try { send_registration_email($email, $name); } catch (Throwable $t) { error_log($t->getMessage()); }
             }
             header('Location: login.php?registered=1');
             exit;
-        } catch (mysqli_sql_exception $ex) {
-            if ($ex->getCode() === 1062) $errors[] = 'This email is already registered.';
-            else { error_log($ex->getMessage()); $errors[] = 'Registration failed. Please try again later.'; }
         }
+        $errors = $result['errors'];
     }
 }
 ?>
