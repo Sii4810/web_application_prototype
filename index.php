@@ -4,7 +4,7 @@ require 'db_connect.php';
 $pageTitle = 'Storefront';
 
 // Fetch distinct active categories for filter dropdown UI
-$catResult = mysqli_query($conn, "SELECT DISTINCT category FROM EBOOK WHERE is_active = 1 ORDER BY category ASC");
+$catResult = mysqli_query($conn, "SELECT DISTINCT category FROM ebook WHERE is_active = 1 ORDER BY category ASC");
 $categories = mysqli_fetch_all($catResult, MYSQLI_ASSOC);
 mysqli_free_result($catResult);
 
@@ -13,8 +13,8 @@ $bookSql = "SELECT e.ebook_id, e.title, e.author, e.category, e.price, e.format,
                    e.stock_quantity, e.is_bestseller,
                    ROUND(COALESCE(AVG(r.rating), 0), 1) AS avg_rating,
                    COUNT(r.review_id) AS review_count
-            FROM EBOOK e
-            LEFT JOIN REVIEW r ON e.ebook_id = r.ebook_id
+            FROM ebook e
+            LEFT JOIN review r ON e.ebook_id = r.ebook_id
             WHERE e.is_active = 1
             GROUP BY e.ebook_id
             ORDER BY e.is_bestseller DESC, e.created_at DESC";

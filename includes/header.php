@@ -13,6 +13,7 @@ $userName = $_SESSION['name'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') . ' | ' : '' ?>KindleStore E-Book Shop</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
 </head>
 <body>
 <header class="site-header">
