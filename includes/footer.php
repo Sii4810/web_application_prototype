@@ -25,5 +25,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="js/main.js"></script>
+<script src="js/store.js"></script>
 </body>
 </html>
