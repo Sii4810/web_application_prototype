@@ -2,7 +2,6 @@
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/auth_check.php';
 require_once __DIR__ . '/mailer.php';
-
 start_secure_session();
 requireRole('member');
 
