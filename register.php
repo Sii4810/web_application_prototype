@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/auth_check.php';
-// require_once __DIR__ . '/mailer.php';   // Member 4: uncomment once the SMTP function exists
+require_once __DIR__ . '/mailer.php';   
 start_secure_session();
 if (is_logged_in()) { header('Location: index.php'); exit; }
 
@@ -23,7 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($result['success']) {
             // Member 4: welcome email hook
             if (function_exists('send_registration_email')) {
-                try { send_registration_email($email, $name); } catch (Throwable $t) { error_log($t->getMessage()); }
+                try {
+                    send_registration_email($email, $name);
+                } catch (Throwable $t) {
+                    error_log($t->getMessage());
+                }
             }
             header('Location: login.php?registered=1');
             exit;
