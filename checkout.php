@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/auth_check.php';
-
+require_once __DIR__ . '/mailer.php';
 start_secure_session();
 requireRole('member');
 
@@ -137,6 +137,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmtClear->close();
 
             $conn->commit();
+            /* Get member email */
+            $stmtUser = $conn->prepare("
+                SELECT name, email
+                FROM account
+                WHERE account_id = ?
+            ");
+            $stmtUser->bind_param('i', $accountId);
+            $stmtUser->execute();
+            $user = $stmtUser->get_result()->fetch_assoc();
+            $stmtUser->close();
+
+            if ($user) {
+                send_order_email(
+                    $user['email'],
+                    $user['name'],
+                    $orderId,
+                    $totalAmount
+                );
+            }
 
             header('Location: receipt.php?order_id=' . $orderId . '&new=1');
             exit;
