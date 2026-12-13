@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <br>
 
-<a href="dashboard.php">
+<a href="member_dashboard.php">
     Back to Dashboard
 </a>
 
