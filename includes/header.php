@@ -39,7 +39,7 @@ $userName = $_SESSION['name'] ?? '';
                 <span class="user-pill"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
                 <a href="logout.php" class="btn btn-outline btn-sm">Logout</a>
             <?php elseif ($role === 'admin'): ?>
-                <a href="admin_dashboard.php" class="nav-link">Admin Dashboard</a>
+                <a href="admin/dashboard.php" class="nav-link">Admin Dashboard</a>
                 <span class="user-pill admin-pill"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
                 <a href="logout.php" class="btn btn-outline btn-sm">Logout</a>
             <?php else: ?>
