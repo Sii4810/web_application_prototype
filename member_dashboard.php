@@ -34,7 +34,7 @@ require 'includes/header.php';
                 Edit Profile
             </a>
 
-            <a href="order_history.php" class="btn btn-secondary">
+            <a href="orders.php" class="btn btn-secondary">
                 Order History
             </a>
 
