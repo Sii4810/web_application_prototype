@@ -6,6 +6,9 @@ require_once '../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
+$successMessage = $_SESSION['success_message'] ?? '';
+unset($_SESSION['success_message']);
+
 // Get all eBooks
 $sql = "SELECT * FROM ebook ORDER BY ebook_id DESC";
 $result = $conn->query($sql);
@@ -13,46 +16,51 @@ $result = $conn->query($sql);
 if (!$result) {
     die("Database query failed: " . $conn->error);
 }
+
+$pageTitle = 'Manage eBooks';
+require_once '../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage eBooks</title>
-
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            margin: 0;
-            padding: 20px;
+        h2 {
+            color: #263238;
         }
 
-        .container {
+        .dashboard-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 0;
+        }
+
+        .chart-container {
             background: white;
             padding: 25px;
+            margin-top: 25px;
             border-radius: 8px;
-        }
-
-        h1 {
-            color: #263238;
+            box-shadow: 0 2px 5px #ccc;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .add-btn {
             display: inline-block;
-            background: #263238;
+            background: #d97706;
             color: white;
             padding: 10px 15px;
             border-radius: 5px;
             text-decoration: none;
         }
 
+        .add-btn:hover {
+            background: #b45309;
+            transition: background 0.2s ease;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 25px;
         }
 
         th, td {
@@ -71,20 +79,91 @@ if (!$result) {
         }
 
         .action a {
+            color: #d97706;
+            text-decoration: none;
+            font-weight: 600;
             margin-right: 8px;
         }
+
+        .action a:hover {
+            color: #b45309;
+            text-decoration: underline;
+        }
+
+        .action button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 5px 9px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .action button:hover {
+            background: #b91c1c;
+        }
+
+        .action {
+            min-width: 85px;
+        }
+
+        .action form {
+            margin-top: 5px;
+        }
+
+        body {
+            overflow-y: scroll;
+        }
+
+        .success-toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            color: #1e293b;
+            padding: 16px 22px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 9999;
+            animation: toastSlideIn 0.4s ease;
+        }
+
+        .toast-accent {
+            width: 4px;
+            height: 25px;
+            background: #16a34a;
+            border-radius: 5px;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
-</head>
 
-<body>
+<?php if ($successMessage !== ''): ?>
+    <div id="successToast" class="success-toast">
+        <span class="toast-accent"></span>
+        <span><?php echo h($successMessage); ?></span>
+    </div>
+<?php endif; ?>
 
-<div class="container">
+<div class="dashboard-container">
+    <div class="chart-container">
 
-    <h1>Manage eBooks</h1>
-
-    <p>
-        <a href="dashboard.php">Back to Dashboard</a>
-    </p>
+    <h2>Manage eBooks</h2>
 
     <a href="add_item.php" class="add-btn">+ Add New eBook</a>
 
@@ -145,7 +224,22 @@ if (!$result) {
 
     </table>
 
+    </div>
 </div>
 
-</body>
-</html>
+<script>
+    const successToast = document.getElementById('successToast');
+
+    if (successToast) {
+        setTimeout(() => {
+            successToast.style.transition = 'opacity 0.4s ease';
+            successToast.style.opacity = '0';
+
+            setTimeout(() => {
+                successToast.remove();
+            }, 400);
+        }, 3000);
+    }
+</script>
+
+<?php require_once '../includes/footer.php'; ?>

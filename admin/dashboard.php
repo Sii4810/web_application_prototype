@@ -6,6 +6,9 @@ require_once '../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
+$pageTitle = 'Admin Dashboard';
+require_once '../includes/header.php';
+
 // Count registered members
 $memberQuery = $conn->query(
     "SELECT COUNT(*) AS total FROM account WHERE role = 'member'"
@@ -117,38 +120,13 @@ $transactionReportQuery = $conn->query(
 );
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background: #f4f4f4;
-        }
 
-        header {
-            background: #263238;
-            color: white;
-            padding: 20px;
-        }
-
-        nav {
-            background: #37474f;
-            padding: 15px;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
-
-        .container {
-            padding: 25px;
+        .dashboard-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 0;
         }
 
         .cards {
@@ -167,7 +145,7 @@ $transactionReportQuery = $conn->query(
         }
 
         .card h2 {
-            font-size: 30px;
+            font-size: 26px;
             color: #263238;
         }
 
@@ -238,22 +216,8 @@ $transactionReportQuery = $conn->query(
         }
 
     </style>
-</head>
-<body>
 
-<header>
-    <h1>Admin Dashboard</h1>
-    <p>Welcome, <?php echo h($_SESSION['name'] ?? 'Admin'); ?>!</p>
-</header>
-
-<nav>
-    <a href="dashboard.php">Dashboard</a>
-    <a href="members.php">Manage Members</a>
-    <a href="items.php">Manage eBooks</a>
-    <a href="../logout.php">Logout</a>
-</nav>
-
-<div class="container">
+<div class="dashboard-container">
     <h2>Dashboard Overview</h2>
 
     <div class="cards">
@@ -501,5 +465,4 @@ $transactionReportQuery = $conn->query(
     });
 </script>
 
-</body>
-</html>
+<?php require_once '../includes/footer.php'; ?>
