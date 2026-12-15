@@ -116,47 +116,13 @@ require_once '../includes/header.php';
             overflow-y: scroll;
         }
 
-        .success-toast {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: white;
-            color: #1e293b;
-            padding: 16px 22px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-            font-size: 14px;
-            font-weight: 500;
-            z-index: 9999;
-            animation: toastSlideIn 0.4s ease;
-        }
-
-        .toast-accent {
-            width: 4px;
-            height: 25px;
-            background: #16a34a;
-            border-radius: 5px;
-        }
-
-        @keyframes toastSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
     </style>
 
 <?php if ($successMessage !== ''): ?>
-    <div id="successToast" class="success-toast">
-        <span class="toast-accent"></span>
-        <span><?php echo h($successMessage); ?></span>
+    <div class="toast-wrap">
+        <div class="toast" role="status">
+            <?php echo h($successMessage); ?>
+        </div>
     </div>
 <?php endif; ?>
 
@@ -227,19 +193,22 @@ require_once '../includes/header.php';
     </div>
 </div>
 
+<?php require_once '../includes/footer.php'; ?>
+
 <script>
-    const successToast = document.getElementById('successToast');
+    const toast = document.querySelector('.toast');
 
-    if (successToast) {
-        setTimeout(() => {
-            successToast.style.transition = 'opacity 0.4s ease';
-            successToast.style.opacity = '0';
+    if (toast) {
+        if (typeof anime !== 'undefined') {
+            anime({
+                targets: toast,
+                translateX: [40, 0],
+                opacity: [0, 1],
+                duration: 250,
+                easing: 'easeOutQuad'
+            });
+        }
 
-            setTimeout(() => {
-                successToast.remove();
-            }, 400);
-        }, 3000);
+        setTimeout(() => toast.remove(), 2600);
     }
 </script>
-
-<?php require_once '../includes/footer.php'; ?>
