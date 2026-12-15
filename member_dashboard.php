@@ -1,5 +1,5 @@
 <?php
-require_once 'db_connect.php';
+require_once __DIR__ . '/db_connect.php';
 require_once 'auth_check.php';
 
 start_secure_session();
@@ -11,7 +11,7 @@ $userName = $_SESSION['name'];
 $email = $_SESSION['email'];
 $role = $_SESSION['role'];
 
-require 'includes/header.php';
+require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="catalog-section">
@@ -43,4 +43,4 @@ require 'includes/header.php';
     </div>
 </section>
 
-<?php require 'includes/footer.php'; ?>
+<?php require __DIR__ . '/includes/footer.php'; ?>

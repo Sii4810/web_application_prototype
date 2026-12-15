@@ -1,5 +1,5 @@
 <?php
-require_once '../db_connect.php';
+require_once __DIR__ . '/../db_connect.php';
 require_once '../auth_check.php';
 
 start_secure_session();
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Add New eBook';
-require_once '../includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
     <style>
@@ -180,4 +180,4 @@ require_once '../includes/header.php';
     </div>
 </div>
 
-<?php require_once '../includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

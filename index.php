@@ -1,5 +1,5 @@
 <?php
-require 'db_connect.php';
+require __DIR__ . '/db_connect.php';
 
 $pageTitle = 'Storefront';
 
