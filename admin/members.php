@@ -45,6 +45,17 @@ require_once __DIR__ . '/../includes/header.php';
             margin-top: 25px;
         }
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-responsive table {
+            width: 100%;
+            min-width: 600px;
+        }
+
         th, td {
             border: 1px solid #ddd;
             padding: 12px;
@@ -76,36 +87,38 @@ require_once __DIR__ . '/../includes/header.php';
 
     <h2>Manage Members</h2>
 
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-        </tr>
-
-        <?php if ($result && $result->num_rows > 0): ?>
-
-            <?php while ($member = $result->fetch_assoc()): ?>
-                <tr>
-                    <td><?php echo h($member['account_id']); ?></td>
-                    <td><?php echo h($member['name']); ?></td>
-                    <td><?php echo h($member['email']); ?></td>
-                    <td><?php echo h($member['role']); ?></td>
-                </tr>
-            <?php endwhile; ?>
-
-        <?php else: ?>
-
+    <div class="table-responsive">
+        <table>
             <tr>
-                <td colspan="4" class="empty">
-                    No registered members found.
-                </td>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
             </tr>
 
-        <?php endif; ?>
+            <?php if ($result && $result->num_rows > 0): ?>
 
-    </table>
+                <?php while ($member = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?php echo h($member['account_id']); ?></td>
+                        <td><?php echo h($member['name']); ?></td>
+                        <td><?php echo h($member['email']); ?></td>
+                        <td><?php echo h($member['role']); ?></td>
+                    </tr>
+                <?php endwhile; ?>
+
+            <?php else: ?>
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        No registered members found.
+                    </td>
+                </tr>
+
+            <?php endif; ?>
+
+        </table>
+    </div>
     </div>
 </div>
 
