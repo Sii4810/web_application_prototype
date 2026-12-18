@@ -8,9 +8,9 @@
         <div>
             <h4>Quick Links</h4>
             <ul>
-                <li><a href="index.php">Storefront</a></li>
-                <li><a href="cart.php">Shopping Cart</a></li>
-                <li><a href="login.php">Sign In</a></li>
+                <li><a href="<?= $basePath ?>index.php">Storefront</a></li>
+                <li><a href="<?= $basePath ?>cart.php">Shopping Cart</a></li>
+                <li><a href="<?= $basePath ?>login.php">Sign In</a></li>
             </ul>
         </div>
         <div>
@@ -24,7 +24,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-<script src="js/main.js"></script>
-<script src="js/store.js"></script>
+<script src="<?= $basePath ?>js/main.js"></script>
+<script src="<?= $basePath ?>js/store.js"></script>
 </body>
 </html>

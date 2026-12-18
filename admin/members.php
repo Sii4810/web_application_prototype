@@ -1,6 +1,5 @@
-
 <?php
-require_once '../db_connect.php';
+require_once __DIR__ . '/../db_connect.php';
 require_once '../auth_check.php';
 
 start_secure_session();
@@ -13,37 +12,48 @@ $sql = "SELECT account_id, name, email, role
         ORDER BY account_id DESC";
 
 $result = $conn->query($sql);
+$pageTitle = 'Manage Members';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Members</title>
-
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            margin: 0;
-            padding: 20px;
+
+        h2 {
+            color: #263238;
         }
 
-        .container {
+        .dashboard-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 0;
+        }
+
+        .chart-container {
             background: white;
             padding: 25px;
+            margin-top: 25px;
             border-radius: 8px;
-        }
-
-        h1 {
-            color: #263238;
+            box-shadow: 0 2px 5px #ccc;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 25px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-responsive table {
+            width: 100%;
+            min-width: 600px;
         }
 
         th, td {
@@ -61,60 +71,55 @@ $result = $conn->query($sql);
             background: #f9f9f9;
         }
 
-        a {
-            text-decoration: none;
-            color: #1565c0;
-        }
-
         .empty {
             text-align: center;
             color: #666;
         }
+
+        body {
+            overflow-y: scroll;
+        }
+
     </style>
-</head>
 
-<body>
+<div class="dashboard-container">
+    <div class="chart-container">
 
-<div class="container">
+    <h2>Manage Members</h2>
 
-    <h1>Manage Members</h1>
-
-    <p>
-        <a href="dashboard.php">Back to Dashboard</a>
-    </p>
-
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-        </tr>
-
-        <?php if ($result && $result->num_rows > 0): ?>
-
-            <?php while ($member = $result->fetch_assoc()): ?>
-                <tr>
-                    <td><?php echo h($member['account_id']); ?></td>
-                    <td><?php echo h($member['name']); ?></td>
-                    <td><?php echo h($member['email']); ?></td>
-                    <td><?php echo h($member['role']); ?></td>
-                </tr>
-            <?php endwhile; ?>
-
-        <?php else: ?>
-
+    <div class="table-responsive">
+        <table>
             <tr>
-                <td colspan="4" class="empty">
-                    No registered members found.
-                </td>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
             </tr>
 
-        <?php endif; ?>
+            <?php if ($result && $result->num_rows > 0): ?>
 
-    </table>
+                <?php while ($member = $result->fetch_assoc()): ?>
+                    <tr>
+                        <td><?php echo h($member['account_id']); ?></td>
+                        <td><?php echo h($member['name']); ?></td>
+                        <td><?php echo h($member['email']); ?></td>
+                        <td><?php echo h($member['role']); ?></td>
+                    </tr>
+                <?php endwhile; ?>
 
+            <?php else: ?>
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        No registered members found.
+                    </td>
+                </tr>
+
+            <?php endif; ?>
+
+        </table>
+    </div>
+    </div>
 </div>
 
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

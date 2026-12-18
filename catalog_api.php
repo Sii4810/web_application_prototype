@@ -1,5 +1,5 @@
 <?php
-/* Member 3 - Live search / filter endpoint (JSON). Used by js/store.js on index.php.
+/* Member 3 (102810) - Live search / filter endpoint (JSON). Used by js/store.js on index.php.
    GET ?keyword=&category=&format=&filter=(bestsellers|new_releases) */
 require_once __DIR__ . '/db_connect.php';
 

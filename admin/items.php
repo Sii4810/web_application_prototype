@@ -137,7 +137,7 @@ if (!$result) {
 
             <tr>
                 <td colspan="8" style="text-align:center;">
-                    No eBooks found.
+                    No eBook found.
                 </td>
             </tr>
 

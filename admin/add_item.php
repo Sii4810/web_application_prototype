@@ -1,6 +1,5 @@
-
 <?php
-require_once '../db_connect.php';
+require_once __DIR__ . '/../db_connect.php';
 require_once '../auth_check.php';
 
 start_secure_session();
@@ -51,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         if ($stmt->execute()) {
+            $_SESSION['success_message'] = 'New eBook added successfully!';
             $stmt->close();
             header('Location: items.php');
             exit;
@@ -60,58 +60,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$pageTitle = 'Add New eBook';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Add eBook</title>
-
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            padding: 20px;
+        .dashboard-container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px 0;
         }
 
-        .container {
+        .form-container {
             background: white;
-            max-width: 600px;
-            margin: auto;
+            max-width: 650px;
+            margin: 0 auto;
             padding: 25px;
-            border-radius: 8px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-sizing: border-box;
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 10px;
-            margin: 8px 0 15px;
+            padding: 11px 12px;
+            margin: 8px 0 18px;
             box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
         }
 
-        button {
-            background: #263238;
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+        }
+
+        .form-container button {
+            background: #d97706;
             color: white;
             padding: 12px 20px;
             border: none;
+            border-radius: 6px;
+            font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s ease;
         }
 
-        a {
-            color: #1565c0;
+        .form-container button:hover {
+            background: #b45309;
+        }
+
+        .form-container a {
+            color: #d97706;
             text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-container a:hover {
+            color: #b45309;
+            text-decoration: underline;
         }
 
         .error {
             color: red;
         }
     </style>
-</head>
 
-<body>
-
-<div class="container">
+<div class="dashboard-container">
+    <div class="form-container">
 
     <h1>Add New eBook</h1>
 
@@ -156,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     </form>
 
+    </div>
 </div>
 
-</body>
-</html>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

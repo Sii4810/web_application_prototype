@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($result['role'] === 'admin') {
                 header('Location: index.php');   // change to admin_dashboard.php when Member 6 is ready
             } else {
-                header('Location: index.php');   // change to member_dashboard.php when Member 4 is ready
+                header('Location: member_dashboard.php');   
             }
             exit;
         }

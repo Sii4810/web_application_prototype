@@ -1,7 +1,13 @@
 <?php
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// Local XAMPP configuration (replace with hosting provider credentials upon deployment)
+// Select database configuration based on environment
+if (($_SERVER['HTTP_HOST'] ?? '') === 'kindlestore-unimas.wuaze.com') {
+    require __DIR__ . '/db_connect_hosting.php';
+    return;
+}
+
+// Local XAMPP configuration
 $host     = 'localhost';
 $username = 'root';
 $password = '';
