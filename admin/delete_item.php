@@ -5,7 +5,7 @@ require_once __DIR__ . '/../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
-// Only allow POST requests
+// Only allow POST requestss
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: items.php');
     exit;
@@ -18,7 +18,7 @@ if (!csrf_verify($_POST['csrf_token'] ?? '')) {
     exit;
 }
 
-// Validate eBook ID
+// Validate eBook IDs
 $ebook_id = filter_input(INPUT_POST, 'ebook_id', FILTER_VALIDATE_INT);
 
 if (!$ebook_id || $ebook_id <= 0) {
