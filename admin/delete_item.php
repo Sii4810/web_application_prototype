@@ -19,7 +19,7 @@ if (!csrf_verify($_POST['csrf_token'] ?? '')) {
     exit;
 }
 
-// Validate eBook ID
+// Validate eBook IDs
 $ebook_id = filter_input(INPUT_POST, 'ebook_id', FILTER_VALIDATE_INT);
 
 if (!$ebook_id || $ebook_id <= 0) {
