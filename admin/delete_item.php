@@ -6,7 +6,7 @@ require_once __DIR__ . '/../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
-// Only allow POST requests
+// Only allow POST requestss
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: items.php');
     exit;

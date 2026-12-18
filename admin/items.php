@@ -6,7 +6,7 @@ require_once '../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
-// Get all eBooks
+// Get all eBookss
 $sql = "SELECT * FROM ebook ORDER BY ebook_id DESC";
 $result = $conn->query($sql);
 
