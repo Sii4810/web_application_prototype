@@ -8,6 +8,9 @@ requireRole('admin');
 $successMessage = $_SESSION['success_message'] ?? '';
 unset($_SESSION['success_message']);
 
+$errorMessage = $_SESSION['error_message'] ?? '';
+unset($_SESSION['error_message']);
+
 // Get all eBooks
 $sql = "SELECT * FROM ebook ORDER BY ebook_id DESC";
 $result = $conn->query($sql);
@@ -132,6 +135,14 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="toast-wrap">
         <div class="toast" role="status">
             <?php echo h($successMessage); ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<?php if ($errorMessage !== ''): ?>
+    <div class="toast-wrap">
+        <div class="toast" role="alert">
+            <?php echo h($errorMessage); ?>
         </div>
     </div>
 <?php endif; ?>
