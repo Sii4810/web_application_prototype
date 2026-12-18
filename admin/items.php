@@ -6,7 +6,13 @@ require_once '../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
-// Get all eBookss
+$successMessage = $_SESSION['success_message'] ?? '';
+unset($_SESSION['success_message']);
+
+$errorMessage = $_SESSION['error_message'] ?? '';
+unset($_SESSION['error_message']);
+
+// Get all eBooks
 $sql = "SELECT * FROM ebook ORDER BY ebook_id DESC";
 $result = $conn->query($sql);
 
@@ -78,7 +84,24 @@ if (!$result) {
 
 <body>
 
-<div class="container">
+<?php if ($successMessage !== ''): ?>
+    <div class="toast-wrap">
+        <div class="toast" role="status">
+            <?php echo h($successMessage); ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<?php if ($errorMessage !== ''): ?>
+    <div class="toast-wrap">
+        <div class="toast" role="alert">
+            <?php echo h($errorMessage); ?>
+        </div>
+    </div>
+<?php endif; ?>
+
+<div class="dashboard-container">
+    <div class="chart-container">
 
     <h1>Manage eBooks</h1>
 
