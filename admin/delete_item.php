@@ -5,19 +5,16 @@ require_once __DIR__ . '/../auth_check.php';
 start_secure_session();
 requireRole('admin');
 
-// Redirect destination
-$redirect = 'items.php';
-
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: $redirect");
+    header('Location: items.php');
     exit;
 }
 
 // Verify CSRF token
 if (!csrf_verify($_POST['csrf_token'] ?? '')) {
     $_SESSION['error_message'] = 'Invalid security token. Please try again.';
-    header("Location: $redirect");
+    header('Location: items.php');
     exit;
 }
 
@@ -26,7 +23,7 @@ $ebook_id = filter_input(INPUT_POST, 'ebook_id', FILTER_VALIDATE_INT);
 
 if (!$ebook_id || $ebook_id <= 0) {
     $_SESSION['error_message'] = 'Invalid eBook ID.';
-    header("Location: $redirect");
+    header('Location: items.php');
     exit;
 }
 
@@ -43,26 +40,26 @@ try {
     // Execute deletion
     $stmt->execute();
 
-    // Check deletion result
+    // Check whether the eBook was deleted
     if ($stmt->affected_rows > 0) {
-        $_SESSION['success_message'] = 'eBook deleted successfully!';
+        $_SESSION['success_message'] =
+            'eBook deleted successfully!';
     } else {
-        $_SESSION['error_message'] = 'eBook not found.';
+        $_SESSION['error_message'] =
+            'eBook not found.';
     }
 
     $stmt->close();
 
 } catch (mysqli_sql_exception $e) {
 
-    // Save detailed error in server log
-    error_log(
-        "Delete eBook Error: " . $e->getMessage()
-    );
+    // Record the actual error in the server error log
+    error_log("Delete eBook Error: " . $e->getMessage());
 
-    // Handle foreign key restriction
+    // Handle foreign key constraint
     if ($e->getCode() == 1451) {
         $_SESSION['error_message'] =
-            'Cannot delete this eBook because it is linked to existing orders.';
+            'Cannot delete this eBook because it is linked to existing orders or records.';
     } else {
         $_SESSION['error_message'] =
             'Unable to delete eBook. Please try again.';
@@ -70,7 +67,6 @@ try {
 }
 
 // Return to eBook management page
-header("Location: $redirect");
+header('Location: items.php');
 exit;
 ?>
-
