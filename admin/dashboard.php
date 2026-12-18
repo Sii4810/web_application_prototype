@@ -177,8 +177,15 @@ $transactionReportQuery = $conn->query(
             }
         }
 
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         .transaction-table {
             width: 100%;
+            min-width: 850px;
             border-collapse: collapse;
             margin-top: 20px;
             background: white;
@@ -291,45 +298,47 @@ $transactionReportQuery = $conn->query(
         <button type="button" id="exportPdfBtn">
             Export PDF
         </button>
-        <table class="transaction-table">
-            <thead>
-                <tr>
-                    <th>Payment ID</th>
-                    <th>Order ID</th>
-                    <th>Payment Date</th>
-                    <th>Customer Name</th>
-                    <th>Amount (RM)</th>
-                    <th>Payment Method</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php if ($transactionReportQuery->num_rows > 0): ?>
-                    
-                    <?php while ($transaction = $transactionReportQuery->fetch_assoc()): ?>
-                        <tr>
-                            <td><?php echo h($transaction['payment_id']); ?></td>
-                            <td><?php echo h($transaction['order_id']); ?></td>
-                            <td>
-                                <?php echo date('d M Y, h:i A', strtotime($transaction['payment_date'])); ?>
-                            </td>
-                            <td><?php echo h($transaction['customer_name']); ?></td>
-                            <td><?php echo number_format($transaction['amount'], 2); ?></td>
-                            <td><?php echo h($transaction['payment_method']); ?></td>
-                            <td><?php echo h($transaction['payment_status']); ?></td>
-                        </tr>
-                    <?php endwhile; ?>
-
-                <?php else: ?>
-
+        <div class="table-responsive">
+            <table class="transaction-table">
+                <thead>
                     <tr>
-                        <td colspan="7">No transactions found for this period.</td>
+                        <th>Payment ID</th>
+                        <th>Order ID</th>
+                        <th>Payment Date</th>
+                        <th>Customer Name</th>
+                        <th>Amount (RM)</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
                     </tr>
-                
-                <?php endif; ?>
-            </tbody>
-        </table>
+                </thead>
+
+                <tbody>
+                    <?php if ($transactionReportQuery->num_rows > 0): ?>
+                        
+                        <?php while ($transaction = $transactionReportQuery->fetch_assoc()): ?>
+                            <tr>
+                                <td><?php echo h($transaction['payment_id']); ?></td>
+                                <td><?php echo h($transaction['order_id']); ?></td>
+                                <td>
+                                    <?php echo date('d M Y, h:i A', strtotime($transaction['payment_date'])); ?>
+                                </td>
+                                <td><?php echo h($transaction['customer_name']); ?></td>
+                                <td><?php echo number_format($transaction['amount'], 2); ?></td>
+                                <td><?php echo h($transaction['payment_method']); ?></td>
+                                <td><?php echo h($transaction['payment_status']); ?></td>
+                            </tr>
+                        <?php endwhile; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="7">No transactions found for this period.</td>
+                        </tr>
+                    
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

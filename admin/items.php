@@ -61,6 +61,17 @@ require_once __DIR__ . '/../includes/header.php';
             border-collapse: collapse;
             margin-top: 25px;
         }
+        
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-responsive table {
+            width: 100%;
+            min-width: 900px;
+        }
 
         th, td {
             border: 1px solid #ddd;
@@ -132,62 +143,64 @@ require_once __DIR__ . '/../includes/header.php';
 
     <a href="add_item.php" class="add-btn">+ Add New eBook</a>
 
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Author</th>
-            <th>Category</th>
-            <th>Price (RM)</th>
-            <th>Stock</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
+    <div class="table-responsive">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Price (RM)</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
 
-        <?php if ($result->num_rows > 0): ?>
+            <?php if ($result->num_rows > 0): ?>
 
-            <?php while ($ebook = $result->fetch_assoc()): ?>
+                <?php while ($ebook = $result->fetch_assoc()): ?>
+
+                    <tr>
+                        <td><?php echo h($ebook['ebook_id']); ?></td>
+                        <td><?php echo h($ebook['title']); ?></td>
+                        <td><?php echo h($ebook['author']); ?></td>
+                        <td><?php echo h($ebook['category']); ?></td>
+                        <td><?php echo number_format((float)$ebook['price'], 2); ?></td>
+                        <td><?php echo h($ebook['stock_quantity']); ?></td>
+                        <td>
+                            <?php echo $ebook['is_active'] ? 'Active' : 'Inactive'; ?>
+                        </td>
+                        <td class="action">
+                            <a href="edit_item.php?id=<?php echo (int)$ebook['ebook_id']; ?>">Edit</a>
+
+                            <form action="delete_item.php" method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this eBook?');">
+
+                                <input type="hidden" name="ebook_id"
+                                    value="<?php echo (int)$ebook['ebook_id']; ?>">
+
+                                <input type="hidden" name="csrf_token"
+                                    value="<?php echo h(csrf_token()); ?>">
+
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                <?php endwhile; ?>
+
+            <?php else: ?>
 
                 <tr>
-                    <td><?php echo h($ebook['ebook_id']); ?></td>
-                    <td><?php echo h($ebook['title']); ?></td>
-                    <td><?php echo h($ebook['author']); ?></td>
-                    <td><?php echo h($ebook['category']); ?></td>
-                    <td><?php echo number_format((float)$ebook['price'], 2); ?></td>
-                    <td><?php echo h($ebook['stock_quantity']); ?></td>
-                    <td>
-                        <?php echo $ebook['is_active'] ? 'Active' : 'Inactive'; ?>
-                    </td>
-                    <td class="action">
-                        <a href="edit_item.php?id=<?php echo (int)$ebook['ebook_id']; ?>">Edit</a>
-
-                        <form action="delete_item.php" method="POST"
-                              onsubmit="return confirm('Are you sure you want to delete this eBook?');">
-
-                            <input type="hidden" name="ebook_id"
-                                   value="<?php echo (int)$ebook['ebook_id']; ?>">
-
-                            <input type="hidden" name="csrf_token"
-                                   value="<?php echo h(csrf_token()); ?>">
-
-                            <button type="submit">Delete</button>
-                        </form>
+                    <td colspan="8" style="text-align:center;">
+                        No eBooks found.
                     </td>
                 </tr>
 
-            <?php endwhile; ?>
+            <?php endif; ?>
 
-        <?php else: ?>
-
-            <tr>
-                <td colspan="8" style="text-align:center;">
-                    No eBooks found.
-                </td>
-            </tr>
-
-        <?php endif; ?>
-
-    </table>
+        </table>
+    </div>
 
     </div>
 </div>
