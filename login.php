@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($target !== '' && preg_match('#^/(?!/)[^\r\n\\\\]*$#', $target)) {
                 header('Location: ' . $target);
             } elseif ($result['role'] === 'admin') {
-                header('Location: index.php');   // change to admin_dashboard.php when Member 6 is ready
+                header('Location: admin/dashboard.php');
             } else {
                 header('Location: member_dashboard.php');   
             }
@@ -48,6 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  label{display:block;margin:14px 0 4px;font-weight:600}
  input{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font:inherit}
  button{width:100%;margin-top:20px;padding:12px;background:#1f6f5c;color:#fff;border:0;border-radius:8px;font:inherit;cursor:pointer}
+ .password-control{position:relative}
+ .password-control input{padding-right:58px}
+ .password-control .password-toggle{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:auto;margin:0;padding:5px 8px;background:transparent;color:#1f6f5c;font-size:.9rem}
+ .password-control .password-toggle:focus-visible{outline:2px solid #1f6f5c;outline-offset:2px}
  .err{background:#fde8e8;color:#b3261e;padding:10px;border-radius:8px;margin-bottom:10px}
  .info{background:#e6f4ea;color:#1b7a3d;padding:10px;border-radius:8px;margin-bottom:10px}
 </style>
@@ -62,10 +66,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label for="email">Email</label>
     <input id="email" type="email" name="email" value="<?= h($email) ?>" required>
     <label for="password">Password</label>
-    <input id="password" type="password" name="password" required autocomplete="current-password">
+    <div class="password-control">
+      <input id="password" type="password" name="password" required autocomplete="current-password">
+      <button class="password-toggle" type="button" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
     <button type="submit">Log in</button>
   </form>
   <p>No account yet? <a href="register.php">Register</a></p>
 </div>
+<script src="js/password-toggle.js"></script>
 </body>
 </html>

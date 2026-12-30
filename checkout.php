@@ -218,7 +218,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <p style="margin-top: 1rem;"><a href="cart.php">&larr; Back to Cart</a></p>
+            <p style="margin-top: 1rem;"><a class="detail-back" href="cart.php">&larr; Back to Cart</a></p>
         </section>
 
         <aside>

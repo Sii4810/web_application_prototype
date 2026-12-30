@@ -1,121 +1,83 @@
 <?php
 require_once __DIR__ . '/db_connect.php';
-require_once 'auth_check.php';
+require_once __DIR__ . '/auth_check.php';
 
 start_secure_session();
-requireLogin();
+requireRole('member');
 
-$account_id = $_SESSION['account_id'];
-
-$stmt = $conn->prepare("SELECT name, email FROM account WHERE account_id = ?");
-$stmt->bind_param("i", $account_id);
-$stmt->execute();
-$result = $stmt->get_result();
-$user = $result->fetch_assoc();
-
-$message = "";
+$accountId = (int)$_SESSION['account_id'];
+$errors = [];
+$message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim((string)($_POST['name'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
 
-    $name = trim($_POST['name']);
-    $email = trim($_POST['email']);
+    if (!csrf_verify($_POST['csrf'] ?? '')) {
+        $errors[] = 'Your session expired. Please refresh and try again.';
+    }
+    if (!AuthController::validateName($name)) {
+        $errors[] = 'Name must contain letters and spaces only.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+        $errors[] = 'Enter a valid email address.';
+    }
 
-    $stmt = $conn->prepare("
-        UPDATE account
-        SET name = ?, email = ?
-        WHERE account_id = ?
-    ");
+    if (!$errors) {
+        try {
+            $stmt = $conn->prepare('UPDATE account SET name = ?, email = ? WHERE account_id = ?');
+            $stmt->bind_param('ssi', $name, $email, $accountId);
+            $stmt->execute();
+            $stmt->close();
 
-    $stmt->bind_param("ssi", $name, $email, $account_id);
-
-    if ($stmt->execute()) {
-
-        $_SESSION['name'] = $name;
-        $_SESSION['email'] = $email;
-
-        $message = "Profile updated successfully!";
+            $_SESSION['name'] = $name;
+            $_SESSION['email'] = $email;
+            $message = 'Profile updated successfully.';
+        } catch (mysqli_sql_exception $exception) {
+            if ($exception->getCode() === 1062) {
+                $errors[] = 'That email address is already used by another account.';
+            } else {
+                error_log('Profile update failed: ' . $exception->getMessage());
+                $errors[] = 'We could not update your profile. Please try again.';
+            }
+        }
     }
 }
+
+$stmt = $conn->prepare('SELECT name, email FROM account WHERE account_id = ?');
+$stmt->bind_param('i', $accountId);
+$stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+$pageTitle = 'Edit Profile';
+require __DIR__ . '/includes/header.php';
 ?>
+<section class="profile-section">
+    <div class="container profile-container">
+        <a class="detail-back" href="member_dashboard.php">&larr; Back to Dashboard</a>
+        <div class="profile-card">
+            <h1>Edit Profile</h1>
+            <p class="profile-intro">Update the name and email address associated with your account.</p>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Profile</title>
+            <?php if ($message !== ''): ?>
+                <p class="profile-alert profile-alert-success" role="status"><?= h($message) ?></p>
+            <?php endif; ?>
+            <?php foreach ($errors as $error): ?>
+                <p class="profile-alert profile-alert-error" role="alert"><?= h($error) ?></p>
+            <?php endforeach; ?>
 
-    <style>
+            <form method="post" class="profile-form">
+                <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                <label for="profileName">Name</label>
+                <input class="form-control" id="profileName" type="text" name="name" maxlength="100" value="<?= h($_POST['name'] ?? $user['name']) ?>" required>
 
-    body{
-        font-family: Arial, sans-serif;
-        background:#f5f5f5;
-        padding:20px;
-    }
+                <label for="profileEmail">Email</label>
+                <input class="form-control" id="profileEmail" type="email" name="email" maxlength="150" value="<?= h($_POST['email'] ?? $user['email']) ?>" required>
 
-    .container{
-        max-width:600px;
-        margin:auto;
-        background:white;
-        padding:20px;
-        border-radius:10px;
-    }
-
-    input{
-        width:100%;
-        padding:10px;
-        margin-bottom:15px;
-    }
-
-    button{
-        padding:10px 20px;
-        background:orange;
-        color:white;
-        border:none;
-    }
-
-    .success{
-        color:green;
-    }
-
-    </style>
-
-</head>
-<body>
-
-<div class="container">
-
-<h2>Edit Profile</h2>
-
-<?php if($message): ?>
-<p class="success"><?php echo $message; ?></p>
-<?php endif; ?>
-
-<form method="POST">
-
-<label>Name</label>
-<input type="text"
-       name="name"
-       value="<?= htmlspecialchars($user['name']) ?>"
-       required>
-
-<label>Email</label>
-<input type="email"
-       name="email"
-       value="<?= htmlspecialchars($user['email']) ?>"
-       required>
-
-<button type="submit">
-    Save Changes
-</button>
-
-</form>
-
-<br>
-
-<a href="member_dashboard.php">
-    Back to Dashboard
-</a>
-
-</div>
-
-</body>
-</html>
+                <button class="btn btn-primary" type="submit">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</section>
+<?php require __DIR__ . '/includes/footer.php'; ?>
