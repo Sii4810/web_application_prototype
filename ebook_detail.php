@@ -10,6 +10,7 @@ start_secure_session();
 $id = filter_input(INPUT_GET, 'ebook_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $book = null;
 $reviews = [];
+$myReview = null;
 
 if ($id) {
     // 2. Prepared statement: the id is never concatenated into the SQL (SQL injection protection)
@@ -28,6 +29,52 @@ if ($id) {
     $stmt->close();
 
     if ($book) {
+        $reviewMessage = '';
+        $reviewError = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === 'submit_review') {
+            if (current_role() !== 'member') {
+                $reviewError = 'Please sign in with a member account to submit a review.';
+            } elseif (!csrf_verify($_POST['csrf'] ?? '')) {
+                $reviewError = 'Your session expired. Please refresh and try again.';
+            } else {
+                $rating = filter_var($_POST['rating'] ?? null, FILTER_VALIDATE_INT);
+                $reviewText = trim((string)($_POST['review_text'] ?? ''));
+                if ($rating === false || $rating < 1 || $rating > 5) {
+                    $reviewError = 'Choose a rating from 1 to 5 stars.';
+                } elseif (mb_strlen($reviewText) > 2000) {
+                    $reviewError = 'Your review must be 2,000 characters or fewer.';
+                } else {
+                    $accountId = (int)$_SESSION['account_id'];
+                    $reviewStmt = $conn->prepare(
+                        "SELECT review_id FROM review WHERE account_id = ? AND ebook_id = ? LIMIT 1"
+                    );
+                    $reviewStmt->bind_param('ii', $accountId, $id);
+                    $reviewStmt->execute();
+                    $existingReview = $reviewStmt->get_result()->fetch_assoc();
+                    $reviewStmt->close();
+
+                    if ($existingReview) {
+                        $reviewStmt = $conn->prepare(
+                            "UPDATE review SET rating = ?, review_text = ?, review_date = CURRENT_TIMESTAMP WHERE review_id = ?"
+                        );
+                        $reviewId = (int)$existingReview['review_id'];
+                        $reviewStmt->bind_param('isi', $rating, $reviewText, $reviewId);
+                    } else {
+                        $reviewStmt = $conn->prepare(
+                            "INSERT INTO review (account_id, ebook_id, rating, review_text) VALUES (?, ?, ?, ?)"
+                        );
+                        $reviewStmt->bind_param('iiis', $accountId, $id, $rating, $reviewText);
+                    }
+                    if ($reviewStmt->execute()) {
+                        $reviewMessage = 'Your review has been saved.';
+                    } else {
+                        $reviewError = 'We could not save your review. Please try again.';
+                    }
+                    $reviewStmt->close();
+                }
+            }
+        }
+
         $stmt = $conn->prepare(
             "SELECT r.rating, r.review_text, r.review_date, a.name
              FROM review r JOIN account a ON a.account_id = r.account_id
@@ -36,6 +83,17 @@ if ($id) {
         $stmt->execute();
         $reviews = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
+
+        if (current_role() === 'member') {
+            $accountId = (int)$_SESSION['account_id'];
+            $stmt = $conn->prepare(
+                "SELECT rating, review_text FROM review WHERE account_id = ? AND ebook_id = ? LIMIT 1"
+            );
+            $stmt->bind_param('ii', $accountId, $id);
+            $stmt->execute();
+            $myReview = $stmt->get_result()->fetch_assoc() ?: null;
+            $stmt->close();
+        }
     }
 }
 
@@ -105,6 +163,29 @@ require 'includes/header.php';
 
         <div class="detail-reviews">
             <h2>Reader reviews</h2>
+            <?php if (!empty($reviewMessage)): ?><p class="review-notice review-notice-success" role="status"><?= h($reviewMessage) ?></p><?php endif; ?>
+            <?php if (!empty($reviewError)): ?><p class="review-notice review-notice-error" role="alert"><?= h($reviewError) ?></p><?php endif; ?>
+            <?php if (current_role() === 'member'): ?>
+                <form class="review-form" method="post" action="ebook_detail.php?ebook_id=<?= (int)$book['ebook_id'] ?>">
+                    <h3><?= $myReview ? 'Edit your review' : 'Write a review' ?></h3>
+                    <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                    <input type="hidden" name="form_action" value="submit_review">
+                    <label for="reviewRating">Your rating</label>
+                    <select class="form-control" id="reviewRating" name="rating" required>
+                        <option value="">Choose a rating</option>
+                        <option value="5" <?= (int)($myReview['rating'] ?? 0) === 5 ? 'selected' : '' ?>>5 stars - Excellent</option>
+                        <option value="4" <?= (int)($myReview['rating'] ?? 0) === 4 ? 'selected' : '' ?>>4 stars - Very good</option>
+                        <option value="3" <?= (int)($myReview['rating'] ?? 0) === 3 ? 'selected' : '' ?>>3 stars - Good</option>
+                        <option value="2" <?= (int)($myReview['rating'] ?? 0) === 2 ? 'selected' : '' ?>>2 stars - Fair</option>
+                        <option value="1" <?= (int)($myReview['rating'] ?? 0) === 1 ? 'selected' : '' ?>>1 star - Poor</option>
+                    </select>
+                    <label for="reviewText">Comment <span class="review-optional">(optional)</span></label>
+                    <textarea class="form-control" id="reviewText" name="review_text" rows="4" maxlength="2000" placeholder="Share what you thought about this e-book."><?= h($myReview['review_text'] ?? '') ?></textarea>
+                    <button class="btn btn-primary" type="submit"><?= $myReview ? 'Save review' : 'Submit review' ?></button>
+                </form>
+            <?php elseif (current_role() !== 'admin'): ?>
+                <p class="review-signin">Sign in as a member to leave a review. <a href="login.php">Sign in</a> or <a href="register.php">create an account</a>.</p>
+            <?php endif; ?>
             <?php if (!$reviews): ?>
                 <p class="cart-note">No reviews yet.</p>
             <?php else: foreach ($reviews as $rv): ?>

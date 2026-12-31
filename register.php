@@ -48,6 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  label{display:block;margin:14px 0 4px;font-weight:600}
  input{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box;font:inherit}
  button{width:100%;margin-top:20px;padding:12px;background:#1f6f5c;color:#fff;border:0;border-radius:8px;font:inherit;cursor:pointer}
+ .password-control{position:relative}
+ .password-control input{padding-right:58px}
+ .password-control .password-toggle{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:auto;margin:0;padding:5px 8px;background:transparent;color:#1f6f5c;font-size:.9rem}
+ .password-control .password-toggle:focus-visible{outline:2px solid #1f6f5c;outline-offset:2px}
  .hint{font-size:.85rem;color:#b3261e;min-height:1.2em}.ok{color:#1b7a3d}
  .err{background:#fde8e8;color:#b3261e;padding:10px;border-radius:8px;margin-bottom:10px}
 </style>
@@ -68,17 +72,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="hint" id="emailHint"></div>
 
     <label for="password">Password</label>
-    <input id="password" type="password" name="password" maxlength="8" required autocomplete="new-password">
+    <div class="password-control">
+      <input id="password" type="password" name="password" maxlength="8" required autocomplete="new-password">
+      <button class="password-toggle" type="button" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
     <div class="hint" id="passHint"></div>
 
     <label for="confirm_password">Confirm password</label>
-    <input id="confirm_password" type="password" name="confirm_password" maxlength="8" required autocomplete="new-password">
+    <div class="password-control">
+      <input id="confirm_password" type="password" name="confirm_password" maxlength="8" required autocomplete="new-password">
+      <button class="password-toggle" type="button" data-password-toggle aria-controls="confirm_password" aria-label="Show confirm password" aria-pressed="false">Show</button>
+    </div>
     <div class="hint" id="confirmHint"></div>
 
     <button type="submit">Register</button>
   </form>
   <p>Already have an account? <a href="login.php">Log in</a></p>
 </div>
+<script src="js/password-toggle.js"></script>
 <script>
 // Live validation (no page reload). The server re-checks everything.
 const $ = id => document.getElementById(id);

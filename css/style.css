@@ -190,7 +190,29 @@ body {
 .form-control:focus {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
 }
+
+.password-control { position: relative; }
+.password-control input { padding-right: 4.5rem; }
+.password-control .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: .55rem;
+    transform: translateY(-50%);
+    padding: .3rem .55rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.password-control .password-toggle:hover,
+.password-control .password-toggle:focus-visible { color: var(--accent-hover); }
+.password-control .password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Landing Page Hero */
 .hero-banner {
